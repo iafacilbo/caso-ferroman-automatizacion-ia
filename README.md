@@ -1,101 +1,103 @@
-# Caso FERROMAN: automatización comercial y operativa con IA
+🇺🇸 English | 🇪🇸 [Español](README.es.md)
 
-> *EN: Case study — AI-driven automation for a Bolivian lubricants and parts distributor: a WhatsApp AI assistant for lead qualification (FastAPI + Claude + Meta Cloud API), a live Odoo sales dashboard with per-seller access, value-per-minute visit routing and warehouse/Odoo synchronization.*
+# FERROMAN Case Study: Sales and Operations Automation with AI
 
-**Como Administrador de Operaciones y Automatización IA en FERROMAN S.R.L. (distribuidor oficial de Liqui Moly en Bolivia), diseñé y construí un conjunto de herramientas que conectan WhatsApp, Odoo y modelos de IA para atender clientes, priorizar ventas y ordenar la operación.**
+> Case study — AI-driven automation for a Bolivian lubricants and parts distributor: a WhatsApp AI assistant for lead qualification (FastAPI + Claude + Meta Cloud API), a live Odoo sales dashboard with per-seller access, value-per-minute visit routing and warehouse/Odoo synchronization.
+
+**As Operations and AI Automation Administrator at FERROMAN S.R.L. (official Liqui Moly distributor in Bolivia), I designed and built a set of tools that connect WhatsApp, Odoo and AI models to serve customers, prioritize sales and organize operations.**
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) ![Claude API](https://img.shields.io/badge/Claude%20API-D97757?style=flat-square&logo=anthropic&logoColor=white) ![WhatsApp Cloud API](https://img.shields.io/badge/WhatsApp%20Cloud%20API-25D366?style=flat-square&logo=whatsapp&logoColor=white) ![PostgreSQL / Neon](https://img.shields.io/badge/PostgreSQL%20%2F%20Neon-4169E1?style=flat-square&logo=postgresql&logoColor=white) ![Odoo API](https://img.shields.io/badge/Odoo%20API-714B67?style=flat-square&logo=odoo&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white) ![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=white) ![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white)
 
-> **Nota:** Proyecto desarrollado para FERROMAN; código y datos son propiedad del cliente. Este repositorio documenta el caso sin código fuente, sin datos de clientes ni cifras internas.
+> **Note:** Project developed for FERROMAN; code and data are the client's property. This repository documents the case without source code, client data or internal figures.
 
-Período: septiembre – diciembre de 2026 · Santa Cruz de la Sierra, Bolivia.
+Period: September – December 2026 · Santa Cruz de la Sierra, Bolivia.
 
 ---
 
-## Problema
+## Problem
 
-- Las consultas por WhatsApp llegaban a toda hora y se respondían a mano, con demoras, respuestas técnicas inconsistentes (viscosidades, normas de aceite) y leads que no quedaban registrados en el CRM.
-- La gerencia no tenía una vista en tiempo real del rendimiento comercial: los datos estaban en Odoo pero no en una forma accionable para jefes y vendedores.
-- Las rutas de visita se armaban por intuición; una parte grande del padrón de clientes aportaba muy poco a la facturación y llenaba las rutas.
-- El almacén físico no coincidía con las ubicaciones registradas en Odoo.
+- WhatsApp inquiries arrived at all hours and were answered by hand, with delays, inconsistent technical answers (viscosities, oil standards) and leads that never made it into the CRM.
+- Management had no real-time view of sales performance: the data was in Odoo but not in an actionable form for managers and salespeople.
+- Visit routes were planned by intuition; a large part of the customer base contributed very little to revenue and filled up the routes.
+- The physical warehouse did not match the locations recorded in Odoo.
 
-## Solución
+## Solution
 
-### 1. «Andrea»: asistente de WhatsApp con IA para atención y calificación de leads
+### 1. "Andrea": a WhatsApp AI assistant for customer service and lead qualification
 
-- Webhook en **FastAPI** que responde a Meta en menos de 1 segundo y procesa la conversación en segundo plano; validación de firma HMAC-SHA256.
-- Cerebro con **Claude** y *prompt caching* sobre un corpus técnico del catálogo, con **candados deterministas**: el modelo no inventa viscosidades ni precios, está obligado a usar herramientas de código (búsqueda en catálogo, precio minorista oficial, elección de aceite por reglas fijas, asignación de asesor por zona).
-- Derivación al vendedor de la zona y alta automática de **leads en Odoo CRM** (XML-RPC).
-- **Bandeja web** para que una persona supervise y tome el control de cualquier conversación.
-- Interruptor de emergencia, degradación automática a un motor determinista si falla la API de IA, y métricas con teléfonos anonimizados (hash con sal).
+- **FastAPI** webhook that answers Meta in under 1 second and processes the conversation in the background; HMAC-SHA256 signature validation.
+- A **Claude**-based brain with *prompt caching* over a technical corpus of the catalog, with **deterministic locks**: the model does not invent viscosities or prices and is required to use code tools (catalog search, official retail price, oil selection by fixed rules, advisor assignment by zone).
+- Handoff to the salesperson of the zone and automatic creation of **leads in Odoo CRM** (XML-RPC).
+- **Web inbox** so a person can supervise and take over any conversation.
+- Kill switch, automatic fallback to a deterministic engine if the AI API fails, and metrics with anonymized phone numbers (salted hash).
 
-### 2. Tablero Comercial sobre Odoo en vivo
+### 2. Commercial Dashboard on live Odoo
 
-- Ranking de vendedores, metas, clientes del mes y 7 señales de alerta con umbrales configurables.
-- **El jefe ve todo; cada vendedor solo lo suyo**, garantizado por una prueba automática de alcance.
-- Cliente de Odoo de **solo lectura** con lista blanca de métodos y modelos; sirve los últimos datos buenos si Odoo no responde.
-- Informe por vendedor imprimible en PDF.
+- Seller ranking, targets, customers of the month and 7 alert signals with configurable thresholds.
+- **The manager sees everything; each salesperson sees only their own**, guaranteed by an automated scope test.
+- **Read-only** Odoo client with an allowlist of methods and models; serves the last good data if Odoo does not respond.
+- Per-seller report printable as PDF.
 
-### 3. Ruteo inteligente de visitas
+### 3. Smart visit routing
 
-- Prioriza por **valor esperado por minuto** (probabilidad de compra × ticket esperado ÷ tiempo de parada y traslado), no por kilómetros.
-- Rutas diarias para 4 vendedores listas para pegar en WhatsApp, con el porqué de cada parada respaldado por datos de Odoo.
-- Geocodificación con OpenStreetMap sin costo.
+- Prioritizes by **expected value per minute** (purchase probability × expected ticket ÷ stop and travel time), not by kilometers.
+- Daily routes for 4 salespeople ready to paste into WhatsApp, with the reason for each stop backed by Odoo data.
+- Free geocoding with OpenStreetMap.
 
-### 4. Operación y datos
+### 4. Operations and data
 
-- Clasificación ABC de movimientos de inventario y zonificación del almacén; carga de ubicaciones en Odoo para que el almacén físico tenga su espejo digital.
-- Cartera de contacto asistido por WhatsApp repartida por vendedor, con registro en Odoo.
-- Catálogos por rubro y artes de precios generados desde Odoo; videos de producto con IA para redes sociales.
+- ABC classification of inventory movements and warehouse zoning; loading of locations into Odoo so the physical warehouse has a digital mirror.
+- WhatsApp-assisted contact portfolio assigned per salesperson, with logging in Odoo.
+- Catalogs by product line and price artwork generated from Odoo; AI product videos for social media.
 
-## Arquitectura (asistente «Andrea»)
+## Architecture ("Andrea" assistant)
 
 ```mermaid
 flowchart TD
-    C["Cliente en WhatsApp"] -->|"mensaje"| META["Meta WhatsApp Cloud API"]
-    META -->|"webhook firmado"| API["Backend FastAPI<br/>(Docker en Render)"]
-    API -->|"200 OK inmediato"| META
-    API --> DB[("PostgreSQL<br/>conversaciones · leads")]
+    C["Customer on WhatsApp"] -->|"message"| META["Meta WhatsApp Cloud API"]
+    META -->|"signed webhook"| API["FastAPI backend<br/>(Docker on Render)"]
+    API -->|"immediate 200 OK"| META
+    API --> DB[("PostgreSQL<br/>conversations · leads")]
     API --> IA["Claude + prompt caching"]
-    IA <-->|"tool calling"| H["Herramientas deterministas<br/>catálogo · precio · aceite · zona"]
-    IA -->|"respuesta"| META
-    IA -->|"lead calificado"| ODOO["Odoo CRM"]
-    API <--> B["Bandeja web<br/>supervisión humana"]
-    CRON["Cron externo"] -->|"tareas periódicas"| API
+    IA <-->|"tool calling"| H["Deterministic tools<br/>catalog · price · oil · zone"]
+    IA -->|"reply"| META
+    IA -->|"qualified lead"| ODOO["Odoo CRM"]
+    API <--> B["Web inbox<br/>human supervision"]
+    CRON["External cron"] -->|"periodic tasks"| API
 ```
 
-## Arquitectura (Tablero y Ruteo)
+## Architecture (Dashboard and Routing)
 
 ```mermaid
 flowchart LR
-    ODOO[("Odoo<br/>ventas · clientes · inventario")] -->|"XML-RPC solo lectura"| TC["Tablero Comercial<br/>FastAPI + caché"]
-    TC --> J["Vista jefe<br/>(todo)"]
-    TC --> V["Vista vendedor<br/>(solo lo suyo)"]
-    ODOO --> RU["Ruteo inteligente<br/>valor esperado / minuto"]
+    ODOO[("Odoo<br/>sales · customers · inventory")] -->|"read-only XML-RPC"| TC["Commercial Dashboard<br/>FastAPI + cache"]
+    TC --> J["Manager view<br/>(everything)"]
+    TC --> V["Salesperson view<br/>(own data only)"]
+    ODOO --> RU["Smart routing<br/>expected value / minute"]
     OSM["OpenStreetMap"] --> RU
-    RU --> W["Rutas diarias<br/>para WhatsApp"]
+    RU --> W["Daily routes<br/>for WhatsApp"]
 ```
 
-## Capturas
+## Screenshots
 
-Por confidencialidad no se publican capturas de los sistemas (contienen datos comerciales y de clientes). Los diagramas de arriba describen la arquitectura.
+For confidentiality, no screenshots of the systems are published (they contain commercial and customer data). The diagrams above describe the architecture.
 
-## Resultados
+## Results
 
-- **Andrea estuvo en uso en producción** sobre la API oficial de WhatsApp, con **168 pruebas automatizadas** (catálogo, prescripción de aceite, niveles de producto, escalamiento, conversación completa e infraestructura).
-- *Prompt caching* del corpus técnico: las lecturas de caché cuestan una fracción (≈10 %) del precio normal de entrada, lo que mantiene el costo por conversación en centavos de dólar.
-- **Tablero Comercial** construido sobre Odoo en vivo, con verificación automática de separación entre vendedores y de cuadratura de cifras contra Odoo.
-- **Ruteo:** cobertura de clientes geolocalizados del 23 % al 29 % en septiembre de 2026 (del 34 % al 45 % ponderado por facturación) **sin costo**, y rutas diarias para 4 vendedores.
-- Cartera de contacto asistido con más de 500 clientes repartidos por vendedor, y ubicaciones del almacén cargadas en Odoo.
+- **Andrea was in production use** on the official WhatsApp API, with **168 automated tests** (catalog, oil prescription, product tiers, escalation, full conversation and infrastructure).
+- *Prompt caching* of the technical corpus: cache reads cost a fraction (≈10%) of the normal input price, which keeps the cost per conversation at cents of a dollar.
+- **Commercial Dashboard** built on live Odoo, with automated checks for separation between salespeople and for figures reconciling against Odoo.
+- **Routing:** geolocated customer coverage went from 23% to 29% in September 2026 (from 34% to 45% weighted by revenue) **at no cost**, plus daily routes for 4 salespeople.
+- Assisted-contact portfolio of more than 500 customers assigned per salesperson, and warehouse locations loaded into Odoo.
 
-## Mi rol
+## My role
 
-Administrador de Operaciones y Automatización IA (septiembre – 11 de diciembre de 2026). Diagnóstico, diseño, desarrollo, despliegue y capacitación de punta a punta, como único responsable técnico.
+Operations and AI Automation Administrator (September – December 11, 2026). Diagnosis, design, development, deployment and training end to end, as the sole technical owner.
 
 ## Stack
 
 Python · FastAPI · Uvicorn · Claude API (tool calling, prompt caching) · Meta WhatsApp Cloud API · PostgreSQL (Neon) · SQLite · Odoo (XML-RPC) · Docker · Render · OpenStreetMap · cron-job.org
 
-## Derechos
+## Rights
 
-© 2026 Ivan Fabricio Pedraza Araujo. **Todos los derechos reservados.** Este repositorio es un caso de estudio documental: no contiene código fuente, credenciales ni datos del cliente.
+© 2026 Ivan Fabricio Pedraza Araujo. **All rights reserved.** This repository is a documentary case study: it contains no source code, credentials or client data.
